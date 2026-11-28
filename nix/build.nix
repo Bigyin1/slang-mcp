@@ -10,9 +10,18 @@ let
     ninja
     python3
   ];
+  sdkInputs = lib.optional darwin pkgs.apple-sdk_26;
+  lizard = pkgs.python3Packages.lizard.overridePythonAttrs (old: rec {
+    version = "1.26.0";
+    src = pkgs.fetchPypi {
+      pname = old.pname;
+      inherit version;
+      sha256 = "0e522a6d9ee0ecf205ceca867e3ace2cf3189a0226320d52e4dacb40e8ede180";
+    };
+  });
   qualityTools = [
     llvm.clang-tools
-    pkgs.python3Packages.lizard
+    lizard
   ];
 
   cmakeRoot = ../CMakeLists.txt;
@@ -61,7 +70,8 @@ let
         ];
       };
       strictDeps = true;
-      nativeBuildInputs = tools ++ lib.optionals sanitized qualityTools;
+      nativeBuildInputs = tools;
+      buildInputs = sdkInputs;
       cmakeBuildType = if sanitized then "Debug" else "Release";
       cmakeFlags = [
         "-DBUILD_TESTING=ON"
@@ -69,17 +79,15 @@ let
       ] ++ lib.optional sanitized "-DSLANG_MCP_SANITIZERS=ON";
 
       doCheck = true;
-      checkPhase = ''
-        runHook preCheck
-        ${lib.optionalString sanitized ''
-          export ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
-          export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
-        ''}
-        ctest --output-on-failure --no-tests=error
-        ${lib.optionalString sanitized ''
-          cmake --build . --target format-check lint complexity
-        ''}
-        runHook postCheck
+      dontUseNinjaCheck = true;
+      nativeCheckInputs = [ pkgs.ctestCheckHook ] ++ lib.optionals sanitized qualityTools;
+      ctestFlags = [ "--no-tests=error" ];
+      preCheck = lib.optionalString sanitized ''
+        export ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
+        export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+      '';
+      postCheck = lib.optionalString sanitized ''
+        cmake --build . --target format-check lint complexity
       '';
       doInstallCheck = true;
       installCheckPhase = ''
@@ -96,6 +104,7 @@ in
   inherit package;
   devShell = (pkgs.mkShell.override { inherit stdenv; }) {
     packages = tools ++ qualityTools;
+    buildInputs = sdkInputs;
     CMAKE_TOOLCHAIN_FILE = nativeToolchain;
   };
   checks = {
