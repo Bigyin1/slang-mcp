@@ -8,22 +8,35 @@ permissions:
   contents: read
 jobs:
   build:
+    name: ${{ matrix.artifact }}
     runs-on: ubuntu-24.04
     container: quay.io/pypa/manylinux_2_28_x86_64@sha256:d086f64cddcace250ef0f0073583c51b8298159303290a730c9f59bd91edfd2c
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - artifact: linux-x86_64
+            legacy: 'false'
+            path: dist/linux/*
+          - artifact: linux-x86_64-glibc-2.17
+            legacy: 'true'
+            path: dist/linux-glibc-2.17/*
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
       - uses: ./.github/actions/portable-linux-toolchain
+        with:
+          legacy: ${{ matrix.legacy }}
       - name: Build and test release artifact
         env:
           RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || '' }}
         run: scripts/linux-release.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: linux-x86_64
-          path: dist/linux/*
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.path }}
           if-no-files-found: error
   publish:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
@@ -34,11 +47,17 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: linux-x86_64
+          pattern: linux-x86_64*
           path: dist/linux
+          merge-multiple: true
       - name: Create release from the existing tag
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" dist/linux/* --verify-tag --title "$RELEASE_TAG" --generate-notes
+        run: |
+          package="slang-mcp-${RELEASE_TAG#v}-linux-x86_64"
+          gh release create "$RELEASE_TAG" \
+            "dist/linux/${package}.tar.gz"{,.sha256} \
+            "dist/linux/${package}-glibc2.17.tar.gz"{,.sha256} \
+            --verify-tag --title "$RELEASE_TAG" --generate-notes
