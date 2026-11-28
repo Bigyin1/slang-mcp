@@ -10,17 +10,20 @@ output_dir=dist/linux
 glibc=2.28
 suffix=
 toolchain=()
+linker_flags='-fuse-ld=lld -static-libstdc++ -static-libgcc'
 if [[ -n "${SLANG_MCP_LEGACY_TOOLCHAIN:-}" ]]; then
   build_dir=build/linux-glibc-2.17
   output_dir=dist/linux-glibc-2.17
   glibc=2.17
   suffix=glibc2.17
   toolchain=(-DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/LinuxGlibc217.cmake")
+  # The GCC archives include DWARF sections even in a Release link.
+  linker_flags+=' -Wl,--strip-debug'
 fi
 cmake -S . -B "$build_dir" -G Ninja "${toolchain[@]}" \
   -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
   -DPython_EXECUTABLE=/opt/python/cp310-cp310/bin/python3 \
-  -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld -static-libstdc++ -static-libgcc'
+  -DCMAKE_EXE_LINKER_FLAGS="$linker_flags"
 cmake --build "$build_dir" --parallel 2
 ctest --test-dir "$build_dir" --output-on-failure --no-tests=error
 
