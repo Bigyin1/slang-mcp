@@ -1,22 +1,5 @@
 {
   "nodes": {
-    "lizard": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794352318,
-        "narHash": "sha256-/yMxGNa+ZFKyqOdxfoPEGe7TF/YWGXbfvnuiVGtLfaM=",
-        "owner": "terryyin",
-        "repo": "lizard",
-        "rev": "607b258b73aab28dff16b4e8b7b16f045f2ff458",
-        "type": "github"
-      },
-      "original": {
-        "owner": "terryyin",
-        "ref": "1.26.0",
-        "repo": "lizard",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795258312,
@@ -35,7 +18,6 @@
     },
     "root": {
       "inputs": {
-        "lizard": "lizard",
         "nixpkgs": "nixpkgs"
       }
     }

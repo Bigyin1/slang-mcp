@@ -1,4 +1,4 @@
-{ pkgs, lizardSource }:
+{ pkgs }:
 
 let
   inherit (pkgs) lib;
@@ -13,18 +13,9 @@ let
     (lib.getBin llvm.lld)
   ];
   sdkInputs = lib.optional darwin pkgs.apple-sdk_26;
-  lizard = pkgs.python3Packages.lizard.overridePythonAttrs (old: {
-    version = "1.26.0";
-    src = lizardSource;
-    # The command-line package does not include the optional Flask website.
-    disabledTestPaths = old.disabledTestPaths ++ [
-      "test/test_website.py"
-      "test/test_website_smoke.py"
-    ];
-  });
   qualityTools = [
     llvm.clang-tools
-    lizard
+    pkgs.python3Packages.lizard
   ];
 
   cmakeRoot = ../CMakeLists.txt;
