@@ -5,15 +5,30 @@ set -euo pipefail
 test "$(uname -m)" = x86_64
 test "$(getconf GNU_LIBC_VERSION)" = 'glibc 2.28'
 export CI=true CC=clang CXX=clang++
-cmake -S . -B build/linux-release -G Ninja \
+build_dir=build/linux-release
+output_dir=dist/linux
+glibc=2.28
+suffix=
+toolchain=()
+if [[ -n "${SLANG_MCP_LEGACY_TOOLCHAIN:-}" ]]; then
+  build_dir=build/linux-glibc-2.17
+  output_dir=dist/linux-glibc-2.17
+  glibc=2.17
+  suffix=glibc2.17
+  toolchain=(-DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/LinuxGlibc217.cmake")
+fi
+cmake -S . -B "$build_dir" -G Ninja "${toolchain[@]}" \
   -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
   -DPython_EXECUTABLE=/opt/python/cp310-cp310/bin/python3 \
   -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld -static-libstdc++ -static-libgcc'
-cmake --build build/linux-release --parallel 2
-ctest --test-dir build/linux-release --output-on-failure
+cmake --build "$build_dir" --parallel 2
+ctest --test-dir "$build_dir" --output-on-failure --no-tests=error
 
-mkdir -p build/package
-ldd build/linux-release/slang_mcp | tee build/package/ldd.txt
-if grep -q 'not found' build/package/ldd.txt; then exit 1; fi
-scripts/check-linux-abi.sh build/linux-release/slang_mcp
-scripts/package-linux.sh
+binary="$build_dir/slang_mcp"
+ldd "$binary" | tee "$build_dir/ldd.txt"
+if grep -q 'not found' "$build_dir/ldd.txt"; then exit 1; fi
+scripts/check-linux-abi.sh "$binary" "$glibc"
+if [[ "$glibc" == 2.17 ]]; then
+  bash scripts/smoke-linux-glibc-2.17.sh "$binary" "$SLANG_MCP_LEGACY_TOOLCHAIN"
+fi
+scripts/package-linux.sh "$build_dir" "$output_dir" "$suffix"

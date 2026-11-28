@@ -22,6 +22,9 @@ jobs:
           - name: linux-x86_64-release
             preset: release
             container: quay.io/pypa/manylinux_2_28_x86_64@sha256:d086f64cddcace250ef0f0073583c51b8298159303290a730c9f59bd91edfd2c
+          - name: linux-x86_64-glibc-2.17
+            preset: legacy
+            container: quay.io/pypa/manylinux_2_28_x86_64@sha256:d086f64cddcace250ef0f0073583c51b8298159303290a730c9f59bd91edfd2c
           - name: linux-x86_64-debug-sanitized
             preset: sanitized
             container: ''
@@ -30,7 +33,13 @@ jobs:
       - uses: ./.github/actions/linux-toolchain
         if: matrix.preset == 'sanitized'
       - uses: ./.github/actions/portable-linux-toolchain
-        if: matrix.preset == 'release'
+        if: matrix.preset != 'sanitized'
+      - name: Install glibc 2.17 target toolchain
+        if: matrix.preset == 'legacy'
+        run: |
+          dnf -y install unzip zstd
+          bash scripts/install-linux-glibc-2.17.sh "$PWD/build/legacy-toolchain"
+          echo "SLANG_MCP_LEGACY_TOOLCHAIN=$PWD/build/legacy-toolchain" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         if: matrix.preset == 'sanitized'
         with:
@@ -39,7 +48,7 @@ jobs:
         if: matrix.preset == 'sanitized'
         run: python -m pip install lizard==1.26.0
       - name: Build, test and package release
-        if: matrix.preset == 'release'
+        if: matrix.preset != 'sanitized'
         run: scripts/linux-release.sh
       - name: Configure sanitizer build
         if: matrix.preset == 'sanitized'
@@ -58,4 +67,10 @@ jobs:
         with:
           name: linux-x86_64
           path: dist/linux/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: matrix.preset == 'legacy'
+        with:
+          name: linux-x86_64-glibc-2.17
+          path: dist/linux-glibc-2.17/*
           if-no-files-found: error

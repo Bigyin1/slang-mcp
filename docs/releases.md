@@ -13,8 +13,15 @@ the ELF version requirements. Requirements above `GLIBC_2.28`, unsupported glibc
 ABI names, or shared C++/sanitizer runtimes fail the release build. The separate
 Ubuntu sanitizer job checks memory safety; its binary is not distributed.
 
-Native glibc 2.18 execution is not supported by this build. If an older host has
-a complete glibc 2.28 sysroot, launch via that sysroot's loader and libraries:
+For native execution on glibc 2.18, download the `linux-x86_64-glibc-2.17`
+artifact from the CI workflow. Its build uses the same Clang Release configuration
+with a glibc 2.17 target sysroot and a compatible GCC 14 static runtime. CI checks
+its ELF symbol versions against 2.17 and runs an MCP initialization and RTL load
+with the old loader and libraries. The archive name ends in
+`-linux-x86_64-glibc2.17.tar.gz`.
+
+To use the GitHub Releases artifact on an older host with a complete glibc 2.28
+sysroot, launch via that sysroot's loader and libraries:
 
 ```sh
 /opt/sysroot/lib64/ld-linux-x86-64.so.2 \\
