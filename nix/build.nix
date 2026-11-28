@@ -5,15 +5,22 @@ let
   llvm = pkgs.llvmPackages_23;
   inherit (llvm) stdenv;
   darwin = stdenv.hostPlatform.isDarwin;
-  tools = with pkgs; [
-    cmake
-    ninja
-    python3
+  tools = [
+    pkgs.cmake
+    pkgs.ninja
+    pkgs.python3
+    (lib.getBin llvm.llvm)
+    (lib.getBin llvm.lld)
   ];
   sdkInputs = lib.optional darwin pkgs.apple-sdk_26;
-  lizard = pkgs.python3Packages.lizard.overridePythonAttrs (_: {
+  lizard = pkgs.python3Packages.lizard.overridePythonAttrs (old: {
     version = "1.26.0";
     src = lizardSource;
+    # The command-line package does not include the optional Flask website.
+    disabledTestPaths = old.disabledTestPaths ++ [
+      "test/test_website.py"
+      "test/test_website_smoke.py"
+    ];
   });
   qualityTools = [
     llvm.clang-tools
@@ -34,20 +41,11 @@ let
       hash = dependency.narHash;
     }
   ) manifest;
-  sourceOverrides = lib.mapAttrsToList (
-    name: source: ''set(FETCHCONTENT_SOURCE_DIR_${lib.toUpper name} "${source}" CACHE PATH "")''
+  dependencies = pkgs.linkFarm "slang-mcp-dependencies" (
+    lib.mapAttrsToList (name: path: { inherit name path; }) (
+      if darwin then removeAttrs sources [ "mimalloc" ] else sources
+    )
   );
-  linker = if darwin then "ld64.lld" else "ld.lld";
-  toolchain = useMimalloc: pkgs.writeText "slang-mcp-toolchain.cmake" ''
-    set(FETCHCONTENT_FULLY_DISCONNECTED ON CACHE BOOL "")
-    set(SLANG_MCP_USE_XCRUN OFF CACHE BOOL "")
-    set(SLANG_USE_MIMALLOC ${if useMimalloc then "ON" else "OFF"} CACHE BOOL "")
-    set(CMAKE_AR "${lib.getBin llvm.llvm}/bin/llvm-ar" CACHE FILEPATH "")
-    set(CMAKE_RANLIB "${lib.getBin llvm.llvm}/bin/llvm-ranlib" CACHE FILEPATH "")
-    set(CMAKE_EXE_LINKER_FLAGS_INIT "-fuse-ld=${lib.getBin llvm.lld}/bin/${linker}")
-    ${lib.concatStringsSep "\n" (sourceOverrides (if useMimalloc then sources else removeAttrs sources [ "mimalloc" ]))}
-  '';
-  nativeToolchain = toolchain (!darwin);
 
   build =
     { sanitized }:
@@ -68,11 +66,9 @@ let
       strictDeps = true;
       nativeBuildInputs = tools;
       buildInputs = sdkInputs;
+      env.SLANG_MCP_DEPENDENCIES = "${dependencies}";
       cmakeBuildType = if sanitized then "Debug" else "Release";
-      cmakeFlags = [
-        "-DBUILD_TESTING=ON"
-        "-DCMAKE_TOOLCHAIN_FILE=${if sanitized then toolchain false else nativeToolchain}"
-      ] ++ lib.optional sanitized "-DSLANG_MCP_SANITIZERS=ON";
+      cmakeFlags = [ "-DBUILD_TESTING=ON" ] ++ lib.optional sanitized "-DSLANG_MCP_SANITIZERS=ON";
 
       doCheck = true;
       dontUseNinjaCheck = true;
@@ -101,7 +97,7 @@ in
   devShell = (pkgs.mkShell.override { inherit stdenv; }) {
     packages = tools ++ qualityTools;
     buildInputs = sdkInputs;
-    CMAKE_TOOLCHAIN_FILE = nativeToolchain;
+    SLANG_MCP_DEPENDENCIES = "${dependencies}";
   };
   checks = {
     inherit package;

@@ -1,0 +1,18 @@
+# The flake provides the compiler, SDK, tools and unpacked dependency trees.
+set(SLANG_MCP_USE_XCRUN OFF)
+set(FETCHCONTENT_FULLY_DISCONNECTED ON)
+file(GLOB nix_sources LIST_DIRECTORIES TRUE "$ENV{SLANG_MCP_DEPENDENCIES}/*")
+foreach(source IN LISTS nix_sources)
+    get_filename_component(name "${source}" NAME)
+    string(TOUPPER "${name}" name)
+    set("FETCHCONTENT_SOURCE_DIR_${name}" "${source}" CACHE PATH "Nix source for ${name}")
+endforeach()
+
+find_program(CMAKE_AR NAMES llvm-ar REQUIRED)
+find_program(CMAKE_RANLIB NAMES llvm-ranlib REQUIRED)
+if(CMAKE_HOST_APPLE)
+    find_program(nix_linker NAMES ld64.lld REQUIRED)
+else()
+    find_program(nix_linker NAMES ld.lld REQUIRED)
+endif()
+string(APPEND CMAKE_EXE_LINKER_FLAGS_INIT " -fuse-ld=${nix_linker}")

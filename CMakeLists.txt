@@ -1,9 +1,13 @@
 cmake_minimum_required(VERSION 3.28)
+if(DEFINED ENV{SLANG_MCP_DEPENDENCIES})
+    include(cmake/NixBuild.cmake)
+endif()
 project(slang_mcp VERSION 0.5.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(SLANG_MCP_USE_XCRUN "Use the system macOS SDK and discover LLVM tools" ON)
