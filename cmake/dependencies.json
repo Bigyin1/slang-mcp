@@ -1,0 +1,42 @@
+{
+  "slang": {
+    "repository": "MikePopoloski/slang",
+    "revision": "42710c788ce76cd08ce2080773e0b8286c428a05",
+    "narHash": "sha256-8WffLY3IhsCkiYUMfe2aZy1zzOqEBHX4MTMai2dZFI0="
+  },
+  "mcp_sdk": {
+    "repository": "jesspig/modelcontextprotocol-cpp-sdk",
+    "revision": "93e18ef8bf9766754a5320b167389e094c28cca7",
+    "narHash": "sha256-71sW8o7J0kEhDC8FRxI6tf07yzOpgYwefHQYvwQXwQA="
+  },
+  "json": {
+    "url": "https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz",
+    "sha256": "42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa",
+    "narHash": "sha256-tOInM4YYi/cbHCWP2R0jlFzlaTN0ZVgHFMWagz9Wnvk="
+  },
+  "catch2": {
+    "repository": "catchorg/Catch2",
+    "revision": "v3.16.1",
+    "narHash": "sha256-T7Wd3Fq2YwjXU7hKm0ej/CIXQtrorPr6qALzfF4UwJU="
+  },
+  "fmt": {
+    "repository": "fmtlib/fmt",
+    "revision": "12.2.0",
+    "narHash": "sha256-Tc7PmNxUv7ajw6GaHPGEEtrD/fl6is7RB8TPestJa1o="
+  },
+  "boost_regex": {
+    "repository": "MikePopoloski/regex",
+    "revision": "boost-1.91.0",
+    "narHash": "sha256-/a3wW6hMQwxrxs7pX3KKZGKFTm78HALaquBAwDMJfq4="
+  },
+  "tomlplusplus": {
+    "repository": "marzer/tomlplusplus",
+    "revision": "v3.4.0",
+    "narHash": "sha256-h5tbO0Rv2tZezY58yUbyRVpsfRjY3i+5TPkkxr6La8M="
+  },
+  "mimalloc": {
+    "repository": "microsoft/mimalloc",
+    "revision": "v3.5.3",
+    "narHash": "sha256-GmLMWdUR2/VXJY7A8dZtwoV9FJIx0sxj8KWI4kG8IrU="
+  }
+}

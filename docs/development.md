@@ -1,6 +1,15 @@
 # Development checks
 
-Install Lizard 1.26.0 in your development environment, then run:
+Run the same checks as Linux CI with Nix:
+
+```sh
+nix flake check -L
+```
+
+Both supported systems build the Release package and run the CTest suite.
+On Linux the flake also runs a Debug build with ASan, LSan and UBSan, followed
+by clang-format, clang-tidy and Lizard. For an existing CMake environment with
+Clang tools and Lizard available, use:
 
 ```sh
 make check
@@ -13,9 +22,6 @@ Limits include cyclomatic complexity 6, cognitive complexity 10, 5 local variabl
 project code; dependency sources are excluded. `CLANG_FORMAT`, `CLANG_TIDY`, and
 `LIZARD_EXECUTABLE` can be supplied as CMake cache variables when needed.
 
-Linux CI has separate `linux-x86_64-release` and `linux-x86_64-debug-sanitized`
-jobs. The debug job uses Ubuntu 24.04 and runs real stdio protocol tests under
-ASan/UBSan, with Linux leak detection enabled. The release job runs in the pinned
-manylinux glibc 2.28 container, tests the executable, verifies its ABI requirements
-and packages it with static C++ runtimes.
+Linux CI also verifies both portable release variants against their glibc ABI
+requirements. It tests the glibc 2.17 variant with the legacy runtime.
 `ctest --preset sanitized` runs the same native suite locally.

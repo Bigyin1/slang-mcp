@@ -11,6 +11,12 @@
       }
     },
     {
+      "name": "nix-dev",
+      "inherits": "dev",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/nix-dev"
+    },
+    {
       "name": "release",
       "inherits": "dev",
       "binaryDir": "${sourceDir}/build/release",
@@ -28,11 +34,13 @@
   ],
   "buildPresets": [
     {"name": "dev", "configurePreset": "dev", "targets": ["slang-mcp"]},
+    {"name": "nix-dev", "configurePreset": "nix-dev", "targets": ["slang_mcp_tests"]},
     {"name": "release", "configurePreset": "release", "targets": ["slang-mcp"]},
     {"name": "sanitized", "configurePreset": "sanitized", "targets": ["slang_mcp_tests"]}
   ],
   "testPresets": [
     {"name": "dev", "configurePreset": "dev", "output": {"outputOnFailure": true}},
+    {"name": "nix-dev", "configurePreset": "nix-dev", "output": {"outputOnFailure": true}},
     {
       "name": "sanitized",
       "configurePreset": "sanitized",
