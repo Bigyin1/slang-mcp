@@ -1,4 +1,4 @@
-{ pkgs }:
+{ pkgs, lizardSource }:
 
 let
   inherit (pkgs) lib;
@@ -11,13 +11,9 @@ let
     python3
   ];
   sdkInputs = lib.optional darwin pkgs.apple-sdk_26;
-  lizard = pkgs.python3Packages.lizard.overridePythonAttrs (old: rec {
+  lizard = pkgs.python3Packages.lizard.overridePythonAttrs (_: {
     version = "1.26.0";
-    src = pkgs.fetchPypi {
-      pname = old.pname;
-      inherit version;
-      sha256 = "0e522a6d9ee0ecf205ceca867e3ace2cf3189a0226320d52e4dacb40e8ede180";
-    };
+    src = lizardSource;
   });
   qualityTools = [
     llvm.clang-tools
