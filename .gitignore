@@ -9,6 +9,8 @@ __pycache__/
 .realworld-cache/
 dist/
 build/
+/result
+/result-*
 
 benchmark_results/
 benchmark_smoke/

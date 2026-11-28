@@ -1,5 +1,52 @@
 # Build and install
 
+## Nix
+
+With Nix flakes enabled on `aarch64-darwin` or `x86_64-linux`, run:
+
+```sh
+nix build
+nix run . -- --version
+```
+
+The server is installed at `result/bin/slang_mcp`. Use its absolute path in
+`opencode.json` to connect OpenCode over stdio:
+
+```json
+{
+  "mcp": {
+    "slang": {
+      "type": "local",
+      "command": ["/absolute/path/to/slang-mcp/result/bin/slang_mcp"],
+      "enabled": true
+    }
+  }
+}
+```
+
+The package uses the Nix Store at runtime. For a Linux x86-64 machine without
+Nix, use the appropriate [portable release archive](releases.md).
+
+## Development with Nix
+
+```sh
+nix develop
+cmake --preset nix-dev
+cmake --build --preset nix-dev
+ctest --preset nix-dev
+```
+
+The preset puts editable builds and `compile_commands.json` in `build/nix-dev`.
+Nix resolves tools and source archives before configuration. CMake then builds
+from the pinned source trees in the store.
+
+To upgrade the toolchain or a C++ dependency, edit its input in `flake.nix`,
+run `nix flake update <input>` and check the updated `flake.lock` with
+`nix flake check`. The lockfile records the resolved revisions and hashes.
+When updating Slang, check its enabled dependencies for new or changed inputs.
+
+## CMake without Nix
+
 Use CMake 3.28 or newer and a C++26 compiler. The implementation is tested with
 LLVM/Clang 23.1.5. Slang's build uses Python to generate its parser and diagnostic
 sources; Python is not required to run the resulting executable.
@@ -10,7 +57,8 @@ cmake --build --preset dev --parallel 6
 build/cpp/slang_mcp
 ```
 
-CMake fetches pinned versions of Slang, the MCP C++ SDK, nlohmann/json, and Catch2.
+CMake reads the locked Git revisions of Slang, the MCP C++ SDK, nlohmann/json,
+and Catch2 from `flake.lock` and fetches them with Git.
 Upstream tools, Python bindings, and upstream tests are excluded. On macOS, all
 targets use the system SDK's libc++ headers and runtime consistently.
 Slang's mimalloc integration defaults to off on macOS because it can abort during
@@ -56,5 +104,5 @@ ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_
   ctest --test-dir build/sanitized --output-on-failure
 ```
 
-CI uses Linux x86-64. The MCP SDK remains pinned to
+The MCP SDK is pinned to
 `jesspig/modelcontextprotocol-cpp-sdk`, with support for MCP `2026-07-28`.

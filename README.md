@@ -18,9 +18,10 @@ The C++ integration also draws on [slang-server](https://github.com/hudson-tradi
 | Find symbols, inspect their types and see source-level uses | `find_symbol`, `describe_symbol`, `get_references` |
 | See a macro expansion at its invocation | `expand_macro` |
 
-Configure your MCP client to run `slang_mcp` over stdio. The server runs without
-Python. The Linux x86-64 archive includes `slang-mcp.md` with guidance for using
-the tools. [Download the latest release](https://github.com/Bigyin1/slang-mcp/releases/latest).
+Build with `nix build` on Apple Silicon or Linux x86-64, then configure your MCP
+client to run `result/bin/slang_mcp` over stdio. For Linux systems without Nix,
+the release includes portable x86-64 archives and an agent guide.
+[Download the latest release](https://github.com/Bigyin1/slang-mcp/releases/latest).
 
 ## Documentation
 

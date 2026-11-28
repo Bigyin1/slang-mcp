@@ -5,8 +5,8 @@
 - This is a read-only MCP server for semantic analysis of SystemVerilog projects
   through the Slang C++ library. It does not modify RTL, act as an LSP, or build
   a regex parser or pseudo-netlist.
-- Production code and tests use C++26; LLVM/Clang 23.1.5 is the recommended
-  compiler. Slang 12.1 is pinned by commit SHA in `CMakeLists.txt`.
+- Production code and tests use C++26. The Nix flake pins the development
+  toolchain and Slang 12.1 in `flake.lock`.
 - Use the Slang C++ API rather than running the Slang executable as a subprocess.
 
 ## Architectural boundaries
@@ -49,6 +49,8 @@
   5 local variables, 4 parameters, 6 branches, nesting depth 3, and 35 statements.
 - Before finishing a change, run the checks relevant to its scope. `make check`
   requires Lizard to be available on PATH.
+- `nix flake check` builds and tests the Nix package and runs the Linux sanitizer
+  and quality checks used by CI.
 
 ## Ambiguity and developer questions
 
