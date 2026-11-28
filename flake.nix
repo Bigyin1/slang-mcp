@@ -1,7 +1,7 @@
 {
   description = "slang-mcp SystemVerilog analysis server";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/94c3211b0ee8ba969a3f12eb4aff8ba0f72971dd";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/619c39f6eac5d1ed6b8f073a9414baf7034b2356";
 
   inputs.slang = {
     url = "github:MikePopoloski/slang/42710c788ce76cd08ce2080773e0b8286c428a05";
