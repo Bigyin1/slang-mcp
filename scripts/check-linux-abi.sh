@@ -2,7 +2,7 @@
 set -euo pipefail
 
 binary=${1:?Usage: check-linux-abi.sh ELF_BINARY}
-maximum=2.28
+maximum=${2:-2.28}
 readelf_tool=${READELF:-readelf}
 versions=$("$readelf_tool" --version-info --wide "$binary" |
   grep -oE 'GLIBC_[A-Za-z0-9_.]+' | sort -u)
@@ -20,7 +20,7 @@ for symbol in $versions; do
   fi
 done
 dependencies=$("$readelf_tool" --dynamic --wide "$binary")
-if [[ "$dependencies" =~ \[(libstdc\+\+|libgcc_s|libasan|libubsan)\.so ]]; then
+if [[ "$dependencies" =~ \[(libstdc\+\+|libgcc_s|libatomic|libasan|libubsan)\.so ]]; then
   echo 'Release must not depend on shared C++ or sanitizer runtimes' >&2
   exit 1
 fi

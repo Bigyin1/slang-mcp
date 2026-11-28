@@ -7,7 +7,7 @@ output_directory=$(cd "${2:-dist/linux}" && pwd)
 version=$(sed -n 's/^project(slang_mcp VERSION \([^ ]*\) LANGUAGES CXX)$/\1/p' CMakeLists.txt)
 test -n "$version"
 if [[ -n "${RELEASE_TAG:-}" ]]; then test "$RELEASE_TAG" = "v$version"; fi
-package="slang-mcp-${version}-linux-x86_64"
+package="slang-mcp-${version}-linux-x86_64${3:+-$3}"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 cp "$build_directory/slang_mcp" "$stage/slang_mcp"

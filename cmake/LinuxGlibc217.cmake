@@ -1,0 +1,20 @@
+set(CMAKE_SYSTEM_NAME Linux)
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+
+set(target x86_64-conda-linux-gnu)
+set(prefix "$ENV{SLANG_MCP_LEGACY_TOOLCHAIN}")
+set(CMAKE_SYSROOT "${prefix}/${target}/sysroot")
+set(gcc_dir "${prefix}/lib/gcc/${target}/14.3.0")
+if(NOT EXISTS "${CMAKE_SYSROOT}/lib64/libc.so.6" OR
+   NOT EXISTS "${gcc_dir}/libstdc++.a" OR NOT EXISTS "${gcc_dir}/libgcc.a")
+    message(FATAL_ERROR "Set SLANG_MCP_LEGACY_TOOLCHAIN to the installed glibc 2.17 toolchain")
+endif()
+
+set(CMAKE_C_COMPILER_TARGET ${target})
+set(CMAKE_CXX_COMPILER_TARGET ${target})
+set(CMAKE_C_FLAGS_INIT "--gcc-install-dir=\"${gcc_dir}\"")
+set(CMAKE_CXX_FLAGS_INIT "--gcc-install-dir=\"${gcc_dir}\"")
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
