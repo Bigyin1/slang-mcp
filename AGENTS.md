@@ -6,7 +6,7 @@
   through the Slang C++ library. It does not modify RTL, act as an LSP, or build
   a regex parser or pseudo-netlist.
 - Production code and tests use C++26. The Nix flake pins the development
-  toolchain and `cmake/dependencies.json` pins Slang 12.1 by commit SHA.
+  toolchain and Slang 12.1 in `flake.lock`.
 - Use the Slang C++ API rather than running the Slang executable as a subprocess.
 
 ## Architectural boundaries

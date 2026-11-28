@@ -40,14 +40,10 @@ The preset puts editable builds and `compile_commands.json` in `build/nix-dev`.
 Nix resolves tools and source archives before configuration. CMake then builds
 from the pinned source trees in the store.
 
-To upgrade the toolchain, change the Nixpkgs revision in `flake.nix`, refresh
-`flake.lock` with `nix flake update nixpkgs` and run `nix flake check`. To upgrade
-a C++ dependency, edit `cmake/dependencies.json`. For a GitHub repository, the
-archive URL is `https://github.com/<repository>/archive/<revision>.tar.gz`.
-Use `nix store prefetch-file --unpack --json --name source <url>` to obtain the
-new `narHash`. The nlohmann/json release archive also needs its raw `sha256`
-for non-Nix CMake builds. When updating Slang, check its enabled dependencies
-for new or changed source pins.
+To upgrade the toolchain or a C++ dependency, edit its input in `flake.nix`,
+run `nix flake update <input>` and check the updated `flake.lock` with
+`nix flake check`. The lockfile records the resolved revisions and hashes.
+When updating Slang, check its enabled dependencies for new or changed inputs.
 
 ## CMake without Nix
 
@@ -61,7 +57,8 @@ cmake --build --preset dev --parallel 6
 build/cpp/slang_mcp
 ```
 
-CMake fetches pinned versions of Slang, the MCP C++ SDK, nlohmann/json, and Catch2.
+CMake reads the locked Git revisions of Slang, the MCP C++ SDK, nlohmann/json,
+and Catch2 from `flake.lock` and fetches them with Git.
 Upstream tools, Python bindings, and upstream tests are excluded. On macOS, all
 targets use the system SDK's libc++ headers and runtime consistently.
 Slang's mimalloc integration defaults to off on macOS because it can abort during

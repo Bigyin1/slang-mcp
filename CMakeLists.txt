@@ -53,24 +53,22 @@ endif()
 set(MCP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(MCP_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(MCP_WITH_OPENSSL OFF CACHE STRING "" FORCE)
-set(dependency_manifest "${CMAKE_CURRENT_SOURCE_DIR}/cmake/dependencies.json")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${dependency_manifest}")
-file(READ "${dependency_manifest}" dependencies)
+set(dependency_lock "${CMAKE_CURRENT_SOURCE_DIR}/flake.lock")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${dependency_lock}")
+file(READ "${dependency_lock}" dependencies)
+string(JSON root_node GET "${dependencies}" root)
 function(declare_git_dependency name)
-    string(JSON repository GET "${dependencies}" "${name}" repository)
-    string(JSON revision GET "${dependencies}" "${name}" revision)
+    string(JSON node GET "${dependencies}" nodes "${root_node}" inputs "${name}")
+    string(JSON owner GET "${dependencies}" nodes "${node}" locked owner)
+    string(JSON repository GET "${dependencies}" nodes "${node}" locked repo)
+    string(JSON revision GET "${dependencies}" nodes "${node}" locked rev)
     FetchContent_Declare("${name}"
-        GIT_REPOSITORY "https://github.com/${repository}.git"
-        GIT_TAG "${revision}" EXCLUDE_FROM_ALL SYSTEM ${ARGN})
+        GIT_REPOSITORY "https://github.com/${owner}/${repository}.git"
+        GIT_TAG "${revision}" GIT_SUBMODULES "" EXCLUDE_FROM_ALL SYSTEM)
 endfunction()
 declare_git_dependency(slang)
 declare_git_dependency(mcp_sdk)
-string(JSON json_url GET "${dependencies}" json url)
-string(JSON json_sha256 GET "${dependencies}" json sha256)
-FetchContent_Declare(json
-    URL "${json_url}"
-    URL_HASH "SHA256=${json_sha256}"
-    SYSTEM EXCLUDE_FROM_ALL)
+declare_git_dependency(json)
 FetchContent_MakeAvailable(slang mcp_sdk json)
 
 # The SDK emits LLVM bitcode in Release; consumers must enable LTO at the final link.
@@ -138,7 +136,7 @@ add_custom_target(complexity
     VERBATIM)
 
 if(BUILD_TESTING)
-    declare_git_dependency(catch2 GIT_SHALLOW TRUE)
+    declare_git_dependency(catch2)
     FetchContent_MakeAvailable(Catch2)
     add_executable(slang_mcp_tests
         tests/cpp/semantics.cpp tests/cpp/regressions.cpp

@@ -1,4 +1,4 @@
-{ pkgs }:
+{ pkgs, sources }:
 
 let
   inherit (pkgs) lib;
@@ -24,16 +24,8 @@ let
       builtins.readFile cmakeRoot
     )
   );
-  manifest = builtins.fromJSON (builtins.readFile ../cmake/dependencies.json);
-  sources = lib.mapAttrs (
-    _: dependency:
-    pkgs.fetchzip {
-      url = dependency.url or "https://github.com/${dependency.repository}/archive/${dependency.revision}.tar.gz";
-      hash = dependency.narHash;
-    }
-  ) manifest;
   dependencies = pkgs.linkFarm "slang-mcp-dependencies" (
-    lib.mapAttrsToList (name: path: { inherit name path; }) (
+    lib.mapAttrsToList (name: source: { inherit name; path = source.outPath; }) (
       if darwin then removeAttrs sources [ "mimalloc" ] else sources
     )
   );
@@ -47,6 +39,7 @@ let
         root = ../.;
         fileset = lib.fileset.unions [
           cmakeRoot
+          ../flake.lock
           ../cmake
           ../src
           ../tests
